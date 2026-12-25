@@ -181,7 +181,7 @@ export default function Dashboard() {
 
   async function create(values) {
     let body = values
-    if (section === 'notes' || section === 'messages') {
+    if (section === 'notes') {
       body = new FormData()
       Object.entries(values).forEach(([key, value]) => body.append(key, value))
     }
