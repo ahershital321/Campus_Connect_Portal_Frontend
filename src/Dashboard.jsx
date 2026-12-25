@@ -144,6 +144,7 @@ export default function Dashboard() {
   const [error, setError] = useState('')
   const [section, setSection] = useState(currentSection)
   const [chatError, setChatError] = useState('')
+  const [showPostComposer, setShowPostComposer] = useState(false)
   const config = sections[section]
 
   useEffect(() => {
@@ -186,6 +187,7 @@ export default function Dashboard() {
     }
     const item = await api(section, 'POST', body)
     setData(current => ({ ...current, [section]: [...current[section].filter(row => row.id !== item.id), item] }))
+    if (section === 'posts') setShowPostComposer(false)
   }
 
   async function remove(id) {
@@ -218,7 +220,10 @@ export default function Dashboard() {
           {Object.entries(sections).map(([key, { label }]) => <a key={key} href={'#' + key} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
         </nav>
         <h2 className="section-title">{config.label}</h2>
-        {section === 'profile' ? <Profile data={data} /> : section === 'messages' ? <ChatRoom rows={rows} profile={data.profile} error={chatError} send={create} /> : <div className="columns">
+        {section === 'profile' ? <Profile data={data} /> : section === 'messages' ? <ChatRoom rows={rows} profile={data.profile} error={chatError} send={create} /> : section === 'posts' ? <div className="entries feed-list">
+          {rows.length === 0 && <p className="empty">{config.empty}</p>}
+          {rows.map(item => <Entry key={'posts' + item.id} section="posts" item={item} profile={data.profile} updatePost={updatePost} remove={remove} />)}
+        </div> : <div className="columns">
           <div className="panel composer"><h3>{config.action}</h3>
             <ActionForm key={section} submit={config.action} action={create}>
               {config.fields.map(([name, label, type, options]) => <Field key={name} name={name} label={label} type={type} {...options} />)}
@@ -229,6 +234,17 @@ export default function Dashboard() {
             {rows.length === 0 && <p className="empty">{config.empty}</p>}
             {rows.map(item => <Entry key={section + item.id} section={section} item={item} profile={data.profile} updatePost={updatePost} remove={remove} />)}
           </div>
+        </div>}
+        {section === 'posts' && <button className="new-post-button" onClick={() => setShowPostComposer(true)} aria-label="Create a post"><span aria-hidden="true">+</span><span>Publish post</span></button>}
+        {section === 'posts' && showPostComposer && <div className="post-modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) setShowPostComposer(false) }}>
+          <section className="panel post-modal" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
+            <button className="post-modal-close" onClick={() => setShowPostComposer(false)} aria-label="Close post form">×</button>
+            <h3 id="post-modal-title">Publish post</h3>
+            <ActionForm key="post-modal" submit="Publish post" action={create}>
+              <Field name="title" label="Post title" />
+              <Field name="content" label="What would you like to share?" type="textarea" />
+            </ActionForm>
+          </section>
         </div>}
       </>}
     </main>

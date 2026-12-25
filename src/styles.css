@@ -57,6 +57,14 @@ textarea { resize: vertical; }
 .columns { display: grid; grid-template-columns: minmax(250px,.8fr) minmax(0,1.4fr); gap: 24px; align-items: start; }
 .composer h3,.entry h3 { font-size: 1.45rem; letter-spacing: -.03em; }
 .entries { display: grid; gap: 12px; }
+.feed-list { max-width:900px; margin:0 auto 100px; }
+.new-post-button { position:fixed; z-index:10; left:50%; bottom:24px; transform:translateX(-50%); display:flex; align-items:center; gap:10px; min-height:56px; padding:8px 23px 8px 12px; border:0; border-radius:999px; background:var(--forest); color:white; box-shadow:0 5px 20px #18372d35; cursor:pointer; font-weight:700; }
+.new-post-button > span:first-child { display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:#dce8ad; color:var(--forest); font-size:1.8rem; line-height:1; }
+.new-post-button:hover { background:#0e3626; }
+.post-modal-backdrop { position:fixed; z-index:20; inset:0; display:grid; place-items:center; padding:20px; background:#12231bb8; }
+.post-modal { position:relative; width:min(580px,100%); max-height:min(720px,90vh); overflow-y:auto; box-shadow:0 20px 70px #0004; }
+.post-modal h3 { margin:0 44px 22px 0; font-size:1.8rem; }
+.post-modal-close { position:absolute; top:17px; right:20px; width:38px; height:38px; border:0; border-radius:50%; background:#edf1e7; color:var(--forest); cursor:pointer; font-size:1.7rem; line-height:1; }
 .entry,.profile { overflow-wrap: anywhere; }
 .entry p { white-space: pre-wrap; line-height: 1.5; margin: 8px 0; }
 .entry small { display: block; margin-bottom: 8px; }
@@ -133,4 +141,5 @@ dd { font-weight: bold; }
   .chat-bubble { max-width:88%; }
   .chat-compose { gap:7px; padding:10px; }
   .chat-attach-button,.chat-send { width:40px; height:40px; }
+  .new-post-button { bottom:16px; }
 }
