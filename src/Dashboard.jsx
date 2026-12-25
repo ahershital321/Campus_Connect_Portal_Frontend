@@ -80,6 +80,7 @@ function ChatRoom({ rows, profile, error, send }) {
   const [message, setMessage] = useState('')
   const [file, setFile] = useState(null)
   const [sending, setSending] = useState(false)
+  const [sendError, setSendError] = useState('')
   const feed = React.useRef(null)
 
   useEffect(() => {
@@ -89,7 +90,9 @@ function ChatRoom({ rows, profile, error, send }) {
   async function submit(event) {
     event.preventDefault()
     if ((!message.trim() && !file) || sending) return
+    const formElement = event.currentTarget
     setSending(true)
+    setSendError('')
     const form = new FormData()
     form.append('message', message)
     if (file) form.append('file', file)
@@ -97,7 +100,9 @@ function ChatRoom({ rows, profile, error, send }) {
       await send(form)
       setMessage('')
       setFile(null)
-      event.currentTarget.reset()
+      formElement.reset()
+    } catch (err) {
+      setSendError(err.message)
     } finally {
       setSending(false)
     }
@@ -126,6 +131,7 @@ function ChatRoom({ rows, profile, error, send }) {
     </div>
     <form className="chat-compose" onSubmit={submit}>
       {file && <div className="chat-file-preview"><span>{file.name}</span><button type="button" onClick={() => { setFile(null); document.getElementById('chat-file').value = '' }}>Remove</button></div>}
+      {sendError && <p className="error chat-send-error" role="alert">{sendError}</p>}
       <label className="chat-attach-button" htmlFor="chat-file" title="Attach a photo, video or PDF" aria-label="Attach a photo, video or PDF">＋</label>
       <input className="chat-file-input" id="chat-file" type="file" accept="application/pdf,image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={event => setFile(event.target.files[0] || null)} />
       <input className="chat-compose-input" aria-label="Message" placeholder="Type a message…" value={message} onChange={event => setMessage(event.target.value)} />
