@@ -65,6 +65,10 @@ textarea { resize: vertical; }
 .post-author > span { width:44px; height:44px; display:grid; place-items:center; flex:none; border-radius:50%; background:#dce8ad; color:var(--forest); font:700 1.2rem var(--serif); }
 .post-author > div { display:grid; gap:3px; }
 .post-author small { margin:0; font-size:.76rem; }
+.note-author { display:flex; align-items:center; gap:11px; margin-bottom:17px; }
+.note-author > span { width:38px; height:38px; display:grid; place-items:center; flex:none; border-radius:50%; background:#dce8ad; color:var(--forest); font:700 1rem var(--serif); }
+.note-author > div { display:grid; gap:3px; }
+.note-author small { margin:0; font-size:.8rem; }
 .entry:has(.post-actions) { padding:clamp(22px,3.2vw,40px); box-shadow:0 5px 20px #18372d0a; }
 .entry:has(.post-actions) h3 { font-size:1.8rem; }
 .post-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:10px 0; margin-top:22px; }
