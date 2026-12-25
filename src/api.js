@@ -1,9 +1,10 @@
 export async function api(path, method = 'GET', body) {
+  const isForm = body instanceof FormData
   const response = await fetch('/api/' + path, {
     method,
     credentials: 'same-origin',
-    headers: body === undefined ? {} : { 'Content-Type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: body === undefined || isForm ? {} : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   })
   if (response.status === 401 && !path.startsWith('auth/login')) {
     window.location.replace('/login?expired')

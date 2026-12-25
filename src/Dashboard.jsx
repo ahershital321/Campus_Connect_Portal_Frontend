@@ -4,7 +4,7 @@ import { api } from './api'
 
 const sections = {
   posts: { label: 'Campus feed', action: 'Publish post', fields: [['title', 'Post title'], ['content', 'What would you like to share?', 'textarea']], empty: 'No campus posts yet.' },
-  notes: { label: 'Study notes', action: 'Add note', fields: [['subject', 'Subject'], ['title', 'Note title'], ['fileName', 'PDF file name']], empty: 'No study notes yet.' },
+  notes: { label: 'Study notes', action: 'Add note', fields: [['subject', 'Subject'], ['title', 'Note title'], ['file', 'Choose a PDF (up to 10 MB)', 'file']], empty: 'No study notes yet.' },
   messages: { label: 'Student chat', action: 'Send message', fields: [['message', 'Message', 'textarea']], empty: 'No messages yet. Start the conversation.' },
   events: { label: 'Campus events', action: 'Add event', fields: [['title', 'Event title'], ['description', 'Description', 'textarea'], ['date', 'Event date', 'date']], empty: 'No events yet.' },
   profile: { label: 'My profile' },
@@ -60,7 +60,7 @@ function Entry({ section, item, remove, profile, updatePost }) {
   }
   return <article className="entry">
     {section === 'posts' && <><div className="post-author"><span aria-hidden="true">{(item.author || 'C').slice(0, 1).toUpperCase()}</span><div><strong>{item.author || 'Campus member'}</strong><small>Campus community</small></div></div><h3>{item.title}</h3><p>{item.content}</p><div className="post-actions"><button disabled={busy || liked} aria-pressed={liked} onClick={likePost}>♥ <span>{liked ? 'Liked' : 'Like'}</span> · {item.likes || 0}</button><a href={'#comments-' + item.id}>Comment · {comments.length}</a>{item.ownerId === profile.id && <button className="delete" disabled={busy} onClick={handleDelete}>Delete post</button>}</div><div className="post-comments" id={'comments-' + item.id}>{comments.map(entry => <p key={entry.id}><strong>{entry.author}</strong> {entry.content}</p>)}<form className="comment-form" onSubmit={addComment}><input aria-label="Write a comment" maxLength="1000" required placeholder="Write a thoughtful comment…" value={comment} onChange={event => setComment(event.target.value)} /><button className="comment-submit" type="submit">Send</button></form>{commentError && <p className="error" role="alert">{commentError}</p>}</div></>}
-    {section === 'notes' && <><small>{item.subject}</small><h3>{item.title}</h3><p>File · {item.fileName}</p></>}
+    {section === 'notes' && <><small>{item.subject}</small><h3>{item.title}</h3><p>PDF · {item.fileName}</p>{item.storedFileName && <a className="download-note" href={'/api/notes/' + item.id + '/file'}>Download PDF ↓</a>}</>}
     {section === 'messages' && <><strong>{item.sender}</strong><p>{item.message}</p></>}
     {section === 'events' && <><small><time dateTime={item.date}>{item.date}</time></small><h3>{item.title}</h3><p>{item.description}</p></>}
     {section === 'notes' && <button className="delete" disabled={busy} onClick={handleDelete}>Delete</button>}
@@ -116,7 +116,12 @@ export default function Dashboard() {
   }, [section])
 
   async function create(values) {
-    const item = await api(section, 'POST', values)
+    let body = values
+    if (section === 'notes') {
+      body = new FormData()
+      Object.entries(values).forEach(([key, value]) => body.append(key, value))
+    }
+    const item = await api(section, 'POST', body)
     setData(current => ({ ...current, [section]: [...current[section].filter(row => row.id !== item.id), item] }))
   }
 
