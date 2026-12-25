@@ -210,12 +210,11 @@ export default function Dashboard() {
 
   const rows = data && section !== 'profile' ? [...data[section]].sort((a, b) => section === 'messages' ? a.id - b.id : b.id - a.id) : []
   return <>
-    <header className="mast"><Brand />{data && <button className="navlink" onClick={logout}>Log out</button>}</header>
+    <header className="mast"><Brand />{data && <div className="account-menu"><div className="account-profile"><span aria-hidden="true">{data.profile.name.slice(0, 1).toUpperCase()}</span><strong>{data.profile.name}</strong></div><button className="navlink" onClick={logout}>Log out</button></div>}</header>
     <main className="workspace">
       {error && <p className="error" role="alert">{error} <button className="navlink" onClick={() => window.location.reload()}>Retry</button></p>}
       {!data && !error && <p role="status">Loading your dashboard…</p>}
       {data && <>
-        <div className="dashboard-title"><p>Student dashboard</p><h1>Welcome, <em>{data.profile.name}.</em></h1></div>
         <nav aria-label="Dashboard sections" className="tabs">
           {Object.entries(sections).map(([key, { label }]) => <a key={key} href={'#' + key} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
         </nav>

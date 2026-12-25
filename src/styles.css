@@ -17,6 +17,10 @@ button { cursor: pointer; }
 button:disabled { cursor: wait; opacity: .7; }
 .mast, .landing, .workspace { width: min(1180px, 90%); margin: auto; }
 .mast { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; border-bottom: 1px solid var(--line); gap: 18px; }
+.account-menu { display:flex; align-items:center; gap:clamp(12px,2.5vw,30px); min-width:0; }
+.account-profile { display:flex; align-items:center; gap:10px; min-width:0; }
+.account-profile > span { display:grid; place-items:center; width:38px; height:38px; flex:none; border-radius:50%; background:#dce8ad; color:var(--forest); font:700 1rem var(--serif); }
+.account-profile > strong { max-width:min(34vw,300px); overflow:hidden; color:var(--forest); font-size:.94rem; text-overflow:ellipsis; white-space:nowrap; }
 .brand { display: inline-flex; align-items: center; gap: 12px; font: bold 23px var(--serif); text-decoration: none; letter-spacing: -.04em; }
 .monogram { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px 2px; background: var(--forest); color: var(--paper); font: italic bold 30px var(--serif); letter-spacing: -.11em; padding-right: 3px; }
 .navlink { padding: 5px 0; font-weight: 650; font-size: .9rem; text-decoration: underline; background: none; color: var(--forest); border: none; }
@@ -136,6 +140,10 @@ dd { font-weight: bold; }
   .hero { gap: 36px; }
   .mast { padding: 15px 0; }
   .brand { font-size: 20px; }
+  .account-menu { gap:12px; }
+  .account-profile { gap:7px; }
+  .account-profile > span { width:32px; height:32px; }
+  .account-profile > strong { max-width:32vw; font-size:.8rem; }
   .tabs a { padding: 8px; }
   .chat-room { height:calc(100dvh - 230px); min-height:400px; }
   .chat-bubble { max-width:88%; }
