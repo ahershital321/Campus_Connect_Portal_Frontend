@@ -5,10 +5,10 @@ export function Brand() {
 }
 
 export function Field({ name, label, type = 'text', ...props }) {
-  const common = { name, required: true, ...(type === 'file' ? { accept: 'application/pdf' } : { maxLength: 255 }), ...props }
+  const common = { name, required: true, ...(type === 'file' ? {} : { maxLength: 255 }), ...props }
   return <label>{label}{type === 'textarea'
     ? <textarea rows="3" {...common} />
-    : <input type={type} {...common} />}
+    : <input type={type} {...(type === 'file' ? { accept: 'application/pdf,image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm' } : {})} {...common} />}
   </label>
 }
 
