@@ -68,7 +68,8 @@ function Entry({ section, item, remove, profile, updatePost }) {
 }
 
 function Profile({ data }) {
-  const ownPosts = data.posts.filter(item => item.ownerId === data.profile.id)
+  const ownPosts = data.posts.filter(item => item.ownerId === data.profile.id
+    || (item.ownerId == null && item.author === data.profile.name))
   const ownNotes = data.notes.filter(item => item.ownerId === data.profile.id)
   const ownMessages = data.messages.filter(item => item.senderId === data.profile.id
     || (item.senderId == null && item.sender === data.profile.name))
