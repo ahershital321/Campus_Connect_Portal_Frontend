@@ -76,6 +76,64 @@ function Profile({ data }) {
   </div>
 }
 
+function ChatRoom({ rows, profile, error, send }) {
+  const [message, setMessage] = useState('')
+  const [file, setFile] = useState(null)
+  const [sending, setSending] = useState(false)
+  const feed = React.useRef(null)
+
+  useEffect(() => {
+    if (feed.current) feed.current.scrollTop = feed.current.scrollHeight
+  }, [rows.length])
+
+  async function submit(event) {
+    event.preventDefault()
+    if ((!message.trim() && !file) || sending) return
+    setSending(true)
+    const form = new FormData()
+    form.append('message', message)
+    if (file) form.append('file', file)
+    try {
+      await send(form)
+      setMessage('')
+      setFile(null)
+      event.currentTarget.reset()
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return <section className="chat-room" aria-label="Student group chat">
+    <header className="chat-room-header">
+      <span className="chat-room-avatar" aria-hidden="true">CC</span>
+      <div><h3>Campus students</h3><p>Shared group chat · everyone can join</p></div>
+      <span className="chat-live"><i /> Live</span>
+    </header>
+    {error && <p className="error chat-error" role="alert">{error}</p>}
+    <div className="chat-feed" ref={feed} aria-live="polite">
+      {rows.length === 0 && <p className="chat-welcome">Welcome to the group. Say hello to everyone 👋</p>}
+      {rows.map(item => {
+        const own = item.sender === profile.name
+        return <article className={'chat-bubble' + (own ? ' chat-bubble-own' : '')} key={item.id}>
+          {!own && <strong className="chat-sender">{item.sender}</strong>}
+          {item.message && <p>{item.message}</p>}
+          {item.storedFileName && item.mediaType?.startsWith('image/') && <a href={'/api/messages/' + item.id + '/file'} target="_blank" rel="noreferrer"><img className="chat-image" src={'/api/messages/' + item.id + '/file'} alt={item.fileName} /></a>}
+          {item.storedFileName && item.mediaType?.startsWith('video/') && <video className="chat-video" controls preload="metadata" src={'/api/messages/' + item.id + '/file'} />}
+          {item.storedFileName && item.mediaType === 'application/pdf' && <a className="chat-attachment" href={'/api/messages/' + item.id + '/file'}>▤ <span>{item.fileName}<small>PDF · Download</small></span><b>↓</b></a>}
+          <span className="chat-time">{own ? 'You' : item.sender}</span>
+        </article>
+      })}
+    </div>
+    <form className="chat-compose" onSubmit={submit}>
+      {file && <div className="chat-file-preview"><span>{file.name}</span><button type="button" onClick={() => { setFile(null); document.getElementById('chat-file').value = '' }}>Remove</button></div>}
+      <label className="chat-attach-button" htmlFor="chat-file" title="Attach a photo, video or PDF" aria-label="Attach a photo, video or PDF">＋</label>
+      <input className="chat-file-input" id="chat-file" type="file" accept="application/pdf,image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm" onChange={event => setFile(event.target.files[0] || null)} />
+      <input className="chat-compose-input" aria-label="Message" placeholder="Type a message…" value={message} onChange={event => setMessage(event.target.value)} />
+      <button className="chat-send" type="submit" disabled={sending || (!message.trim() && !file)} aria-label="Send message">{sending ? '…' : '➤'}</button>
+    </form>
+  </section>
+}
+
 export default function Dashboard() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
@@ -143,7 +201,7 @@ export default function Dashboard() {
     }
   }
 
-  const rows = data && section !== 'profile' ? [...data[section]].sort((a, b) => b.id - a.id) : []
+  const rows = data && section !== 'profile' ? [...data[section]].sort((a, b) => section === 'messages' ? a.id - b.id : b.id - a.id) : []
   return <>
     <header className="mast"><Brand />{data && <button className="navlink" onClick={logout}>Log out</button>}</header>
     <main className="workspace">
@@ -155,7 +213,7 @@ export default function Dashboard() {
           {Object.entries(sections).map(([key, { label }]) => <a key={key} href={'#' + key} aria-current={section === key ? 'page' : undefined}>{label}</a>)}
         </nav>
         <h2 className="section-title">{config.label}</h2>
-        {section === 'profile' ? <Profile data={data} /> : <div className="columns">
+        {section === 'profile' ? <Profile data={data} /> : section === 'messages' ? <ChatRoom rows={rows} profile={data.profile} error={chatError} send={create} /> : <div className="columns">
           <div className="panel composer"><h3>{config.action}</h3>
             <ActionForm key={section} submit={config.action} action={create}>
               {config.fields.map(([name, label, type, options]) => <Field key={name} name={name} label={label} type={type} {...options} />)}
