@@ -15,9 +15,16 @@ function currentSection() {
   return Object.hasOwn(sections, key) ? key : 'posts'
 }
 
-function Entry({ section, item, remove }) {
+function Entry({ section, item, remove, profile, updatePost }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [comments, setComments] = useState([])
+  const [comment, setComment] = useState('')
+  const [liked, setLiked] = useState(false)
+  const [commentError, setCommentError] = useState('')
+  useEffect(() => {
+    if (section === 'posts') api('posts/' + item.id + '/comments').then(setComments).catch(err => setCommentError(err.message))
+  }, [item.id, section])
   async function handleDelete() {
     if (!window.confirm('Delete this ' + (section === 'posts' ? 'post' : 'note') + '?')) return
     setBusy(true)
@@ -29,12 +36,34 @@ function Entry({ section, item, remove }) {
       setBusy(false)
     }
   }
+  async function likePost() {
+    setBusy(true)
+    try {
+      updatePost(await api('posts/' + item.id + '/like', 'POST', {}))
+      setLiked(true)
+    } catch (err) {
+      setError(err.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  async function addComment(event) {
+    event.preventDefault()
+    setCommentError('')
+    try {
+      const saved = await api('posts/' + item.id + '/comments', 'POST', { content: comment })
+      setComments(current => [...current, saved])
+      setComment('')
+    } catch (err) {
+      setCommentError(err.message)
+    }
+  }
   return <article className="entry">
-    {section === 'posts' && <><small>{item.author || 'Campus member'}</small><h3>{item.title}</h3><p>{item.content}</p></>}
+    {section === 'posts' && <><div className="post-author"><span aria-hidden="true">{(item.author || 'C').slice(0, 1).toUpperCase()}</span><div><strong>{item.author || 'Campus member'}</strong><small>Campus community</small></div></div><h3>{item.title}</h3><p>{item.content}</p><div className="post-actions"><button disabled={busy || liked} aria-pressed={liked} onClick={likePost}>♥ <span>{liked ? 'Liked' : 'Like'}</span> · {item.likes || 0}</button><a href={'#comments-' + item.id}>Comment · {comments.length}</a>{item.ownerId === profile.id && <button className="delete" disabled={busy} onClick={handleDelete}>Delete post</button>}</div><div className="post-comments" id={'comments-' + item.id}>{comments.map(entry => <p key={entry.id}><strong>{entry.author}</strong> {entry.content}</p>)}<form className="comment-form" onSubmit={addComment}><input aria-label="Write a comment" maxLength="1000" required placeholder="Write a thoughtful comment…" value={comment} onChange={event => setComment(event.target.value)} /><button className="comment-submit" type="submit">Send</button></form>{commentError && <p className="error" role="alert">{commentError}</p>}</div></>}
     {section === 'notes' && <><small>{item.subject}</small><h3>{item.title}</h3><p>File · {item.fileName}</p></>}
     {section === 'messages' && <><strong>{item.sender}</strong><p>{item.message}</p></>}
     {section === 'events' && <><small><time dateTime={item.date}>{item.date}</time></small><h3>{item.title}</h3><p>{item.description}</p></>}
-    {(section === 'posts' || section === 'notes') && <button className="delete" disabled={busy} onClick={handleDelete}>Delete</button>}
+    {section === 'notes' && <button className="delete" disabled={busy} onClick={handleDelete}>Delete</button>}
     {error && <p className="error" role="alert">{error}</p>}
   </article>
 }
@@ -96,6 +125,10 @@ export default function Dashboard() {
     setData(current => ({ ...current, [section]: current[section].filter(item => item.id !== id) }))
   }
 
+  function updatePost(post) {
+    setData(current => ({ ...current, posts: current.posts.map(item => item.id === post.id ? post : item) }))
+  }
+
   async function logout() {
     try {
       await api('auth/logout', 'POST', {})
@@ -126,7 +159,7 @@ export default function Dashboard() {
           <div className="entries">
             {section === 'messages' && chatError && <p className="error" role="alert">{chatError}</p>}
             {rows.length === 0 && <p className="empty">{config.empty}</p>}
-            {rows.map(item => <Entry key={section + item.id} section={section} item={item} remove={remove} />)}
+            {rows.map(item => <Entry key={section + item.id} section={section} item={item} profile={data.profile} updatePost={updatePost} remove={remove} />)}
           </div>
         </div>}
       </>}

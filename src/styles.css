@@ -61,6 +61,23 @@ textarea { resize: vertical; }
 .entry p { white-space: pre-wrap; line-height: 1.5; margin: 8px 0; }
 .entry small { display: block; margin-bottom: 8px; }
 .entry h3 { margin-bottom: 6px; }
+.post-author { display:flex; align-items:center; gap:12px; margin-bottom:22px; }
+.post-author > span { width:44px; height:44px; display:grid; place-items:center; flex:none; border-radius:50%; background:#dce8ad; color:var(--forest); font:700 1.2rem var(--serif); }
+.post-author > div { display:grid; gap:3px; }
+.post-author small { margin:0; font-size:.76rem; }
+.entry:has(.post-actions) { padding:clamp(22px,3.2vw,40px); box-shadow:0 5px 20px #18372d0a; }
+.entry:has(.post-actions) h3 { font-size:1.8rem; }
+.post-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px; border-top:1px solid var(--line); border-bottom:1px solid var(--line); padding:10px 0; margin-top:22px; }
+.post-actions > button:not(.delete), .post-actions > a { display:inline-flex; align-items:center; gap:6px; border:0; border-radius:5px; padding:9px 12px; background:transparent; color:var(--forest); font-weight:650; text-decoration:none; }
+.post-actions > button:not(.delete):hover, .post-actions > a:hover { background:#edf1e2; }
+.post-actions > button[aria-pressed="true"] { color:#a23845; }
+.post-actions > .delete { margin:0 0 0 auto; padding:8px 12px; }
+.post-comments { padding-top:14px; }
+.post-comments > p { margin:10px 0; font-size:.92rem; }
+.post-comments > p strong { margin-right:5px; }
+.comment-form { display:flex; gap:8px; margin-top:14px; }
+.comment-form input { border-radius:999px; padding:10px 15px; }
+.comment-submit { border:0; border-radius:999px; background:var(--forest); color:white; padding:0 17px; font-weight:650; }
 .delete { margin-top: 10px; border: none; background: none; color: #903d2f; text-decoration: underline; padding: 4px 0; }
 .empty { color: #526357; border-style: dashed; margin: 0; }
 .profile { max-width: 620px; }
