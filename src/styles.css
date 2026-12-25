@@ -129,11 +129,28 @@ textarea { resize: vertical; }
 .chat-file-preview span { overflow-wrap:anywhere; }
 .chat-file-preview button { border:0; background:transparent; color:#903d2f; text-decoration:underline; cursor:pointer; }
 .empty { color: #526357; border-style: dashed; margin: 0; }
-.profile { max-width: 620px; }
-.profile h3 { margin: 30px 0 10px; }
-dl { margin: 0; }
-dl div { display: flex; justify-content: space-between; border-top: 1px solid var(--line); padding: 10px 0; }
-dd { font-weight: bold; }
+.profile { width:min(850px,100%); margin:0 auto 50px; }
+.profile-card { margin-bottom:28px; }
+.profile-identity { display:flex; align-items:center; gap:16px; }
+.profile-identity > span { width:58px; height:58px; display:grid; place-items:center; flex:none; border-radius:50%; background:#dce8ad; color:var(--forest); font:700 1.6rem var(--serif); }
+.profile-identity h2 { margin:0 0 5px; font-size:1.65rem; overflow-wrap:anywhere; }
+.profile-identity p { margin:0; color:#59685d; }
+.profile-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:26px; border-top:1px solid var(--line); padding-top:18px; }
+.profile-stats > div { display:grid; justify-items:center; gap:4px; }
+.profile-stats > div + div { border-left:1px solid var(--line); }
+.profile-stats strong { color:var(--forest); font:700 1.65rem var(--serif); }
+.profile-stats span { color:#59685d; font-size:.87rem; }
+.profile-activities > h3 { margin:0 0 14px; font-size:1.55rem; }
+.activity-list { display:grid; gap:10px; }
+.activity-item { display:flex; align-items:center; gap:13px; padding:16px; border:1px solid var(--line); border-radius:8px; background:var(--paper); color:inherit; text-decoration:none; }
+.activity-item:hover { border-color:#91a886; background:#fff; }
+.activity-mark { width:38px; height:38px; flex:none; display:grid; place-items:center; border-radius:50%; background:#edf1e2; color:var(--forest); font-weight:750; }
+.activity-copy { min-width:0; flex:1; display:grid; gap:4px; }
+.activity-copy small { margin:0; font-size:.76rem; }
+.activity-copy strong,.activity-copy > span { overflow-wrap:anywhere; }
+.activity-copy strong { font-size:.98rem; }
+.activity-copy > span { color:#59685d; font-size:.86rem; }
+.activity-open { color:#397057; font-size:1.2rem; }
 .error { color: #973827; }
 @media (max-width: 720px) {
   .hero,.columns { grid-template-columns: minmax(0,1fr); }
@@ -144,6 +161,9 @@ dd { font-weight: bold; }
   .account-profile { gap:7px; }
   .account-profile > span { width:32px; height:32px; }
   .account-profile > strong { max-width:32vw; font-size:.8rem; }
+  .profile-identity h2 { font-size:1.3rem; }
+  .profile-stats span { font-size:.72rem; text-align:center; }
+  .activity-item { padding:12px; gap:9px; }
   .tabs a { padding: 8px; }
   .chat-room { height:calc(100dvh - 230px); min-height:400px; }
   .chat-bubble { max-width:88%; }

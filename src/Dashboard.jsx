@@ -68,10 +68,24 @@ function Entry({ section, item, remove, profile, updatePost }) {
 }
 
 function Profile({ data }) {
-  return <div className="panel profile"><h2>{data.profile.name}</h2><p>{data.profile.email}</p><h3>Campus activity</h3>
-    <dl>{Object.entries(sections).filter(([key]) => key !== 'profile').map(([key, value]) =>
-      <div key={key}><dt>{value.label}</dt><dd>{data[key].length}</dd></div>
-    )}</dl>
+  const ownPosts = data.posts.filter(item => item.ownerId === data.profile.id)
+  const ownNotes = data.notes.filter(item => item.ownerId === data.profile.id)
+  const ownMessages = data.messages.filter(item => item.senderId === data.profile.id
+    || (item.senderId == null && item.sender === data.profile.name))
+  const activity = [
+    ...ownPosts.map(item => ({ id: 'post-' + item.id, kind: 'Campus post', title: item.title, detail: item.content, link: '#posts' })),
+    ...ownNotes.map(item => ({ id: 'note-' + item.id, kind: 'Shared study note · ' + item.subject, title: item.title, detail: item.fileName, link: '#notes' })),
+    ...ownMessages.map(item => ({ id: 'message-' + item.id, kind: 'Group chat message', title: item.message || item.fileName || 'Shared attachment', detail: item.fileName || '', link: '#messages' })),
+  ]
+  return <div className="profile">
+    <section className="panel profile-card"><div className="profile-identity"><span aria-hidden="true">{data.profile.name.slice(0, 1).toUpperCase()}</span><div><h2>{data.profile.name}</h2><p>{data.profile.email}</p></div></div>
+      <div className="profile-stats"><div><strong>{ownPosts.length}</strong><span>Posts</span></div><div><strong>{ownNotes.length}</strong><span>Study notes</span></div><div><strong>{ownMessages.length}</strong><span>Chat messages</span></div></div>
+    </section>
+    <section className="profile-activities"><h3>Your activity</h3>
+      {activity.length === 0 ? <p className="empty">Your posts, shared notes and chat messages will appear here.</p> : <div className="activity-list">
+        {[...activity].reverse().map(item => <a className="activity-item" href={item.link} key={item.id}><span className="activity-mark" aria-hidden="true">{item.kind.startsWith('Campus post') ? 'P' : item.kind.startsWith('Shared') ? 'N' : 'C'}</span><span className="activity-copy"><small>{item.kind}</small><strong>{item.title}</strong>{item.detail && <span>{item.detail}</span>}</span><span className="activity-open" aria-hidden="true">→</span></a>)}
+      </div>}
+    </section>
   </div>
 }
 
